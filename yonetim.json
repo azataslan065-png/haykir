@@ -1,0 +1,70 @@
+{
+  "surum": 1,
+  "uygulama": "haykir",
+  "bolumler": [
+    {
+      "baslik": "Ses",
+      "alanlar": [
+        {
+          "anahtar": "sesHassasiyet",
+          "ad": "Bağırma hassasiyeti",
+          "tur": "sayi",
+          "min": 0.3,
+          "max": 3,
+          "varsayilan": 1,
+          "aciklama": "1 normal. Büyüdükçe daha kısık sesle zıplar."
+        },
+        {
+          "anahtar": "islikEsik",
+          "ad": "Islık eşiği",
+          "tur": "sayi",
+          "min": 10,
+          "max": 40,
+          "varsayilan": 22,
+          "aciklama": "22 normal. Küçüldükçe ıslık daha kolay algılanır (yanlış algılama artabilir)."
+        }
+      ]
+    },
+    {
+      "baslik": "Oyun",
+      "alanlar": [
+        {
+          "anahtar": "canSayisi",
+          "ad": "Başlangıç can sayısı",
+          "tur": "sayi",
+          "min": 1,
+          "max": 10,
+          "varsayilan": 5,
+          "aciklama": "Mağazadan alınan ekstra canlar bunun üstüne eklenir."
+        },
+        {
+          "anahtar": "altinCarpani",
+          "ad": "Seviye altın çarpanı",
+          "tur": "sayi",
+          "min": 0.1,
+          "max": 5,
+          "varsayilan": 1,
+          "aciklama": "Seviye bitince kazanılan altın bununla çarpılır (etkinlik çarpanından ayrı)."
+        },
+        {
+          "anahtar": "fiyatCarpani",
+          "ad": "Mağaza fiyat çarpanı",
+          "tur": "sayi",
+          "min": 0.25,
+          "max": 3,
+          "varsayilan": 1,
+          "aciklama": "0,5 = yarı fiyat, 2 = iki kat."
+        },
+        {
+          "anahtar": "acikSeviye",
+          "ad": "Herkese açık seviye",
+          "tur": "sayi",
+          "min": 1,
+          "max": 100,
+          "varsayilan": 1,
+          "aciklama": "Bu seviyeye kadar bütün seviyeler herkese açık olur (ör. etkinlikte 20)."
+        }
+      ]
+    }
+  ]
+}
