@@ -68,6 +68,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
   <button class="btn alt" id="touchBtn">👆 Dokunarak oyna</button>
   <button class="btn alt" id="lvBtn">📋 Seviyeler (100)</button>
   <button class="btn alt" id="shopBtn">🛒 Mağaza</button>
+  <div style="display:flex;gap:8px;width:100%"><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.tabloAc()">🏆 Sıralama</button><button class="btn alt" style="flex:1;min-width:0" onclick="window.Baglanti&&Baglanti.geriBildirim()">💬 Görüş</button></div>
   <p class="small" id="bestTxt"></p>
   <p class="small" id="err"></p>
   <p class="small">Ses sadece telefonunda işlenir, kaydedilmez ve hiçbir yere gönderilmez.</p>
@@ -328,8 +329,8 @@ function gameOver(){ if(mode==="over") return; running=false; mode="over"; const
   $("#overTitle").textContent="OF!"; $("#nextBtn").style.display="none";
   $("#overTxt").innerHTML=`Seviye ${LEVEL}: <b>${Math.floor(dist/40)}/${Math.round(targetD/40)} m</b><br>Teselli altını: <b>🪙 ${cons}</b> · Toplam 🪙 ${META.coins}<br><small>Mağazadan can, kalkan ve güç alabilirsin.</small>`; refreshMenu();
   setTimeout(()=>{ $("#overScr").classList.remove("hidden"); $("#hud").classList.add("hidden"); },500); }
-function levelWin(){ if(mode==="over") return; running=false; mode="over"; const stars=lostLives===0?3:lostLives<=2?2:1, bonus=15+LEVEL*2+(stars===3?10:0), gain=gold+bonus;
-  META.add(gain); META.done(LEVEL,stars); selLevel=Math.min(META.N,LEVEL+1); SFX.coin(); setTimeout(()=>SFX.coin(),150); refreshMenu();
+function levelWin(){ if(mode==="over") return; running=false; mode="over"; const stars=lostLives===0?3:lostLives<=2?2:1, bonus=15+LEVEL*2+(stars===3?10:0), gain=Math.round((gold+bonus)*BGc());
+  META.add(gain); META.done(LEVEL,stars); BGs(gain,LEVEL); selLevel=Math.min(META.N,LEVEL+1); SFX.coin(); setTimeout(()=>SFX.coin(),150); refreshMenu();
   $("#overTitle").textContent=LEVEL%10===0?"BOSS YENİLDİ!":"BİTİŞ!"; $("#nextBtn").style.display=LEVEL>=META.N?"none":"block";
   $("#overTxt").innerHTML="<span style='font-size:28px;letter-spacing:5px;color:#ffd23f'>"+"★".repeat(stars)+"☆".repeat(3-stars)+"</span><br>Seviye "+LEVEL+" · "+Math.round(targetD/40)+" m<br>Kazanılan: <b>🪙 "+gain+"</b> <small>(altın "+gold+" + bonus "+bonus+")</small><br>Toplam altının: 🪙 "+META.coins;
   setTimeout(()=>{ $("#overScr").classList.remove("hidden"); $("#hud").classList.add("hidden"); },700); }
@@ -471,6 +472,7 @@ requestAnimationFrame(loop);
 <!-- TEST SÜRÜMÜ (2026-11-30): ayrı veritabanı (test/), gerçek veriye dokunmaz -->
 <div id="testBandi" style="position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482000;pointer-events:none;background:#f59e0b;color:#1a1200;font:800 10px/1 system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:999px;opacity:.92">TEST SÜRÜMÜ</div>
 <!-- Ortak bağlantı (Admin Paneli Adım 1): giriş ekranı, ortak hesap (Puan Tablosu/SAHA ile aynı), çevrim içi kaydı -->
+<script>window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
 <script src="https://azataslan065-png.github.io/futbol-ligi/ortak/baglanti.js" charset="utf-8" data-uygulama="haykir" data-ad="HAYKIR!" data-logo="app-icon-192.png" data-renk="#ff7a1a" data-surum="2026-11-30-A" defer></script>
 </body>
 </html>
