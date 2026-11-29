@@ -152,12 +152,12 @@ window.createMeta=function(cfg){
   const $h2=ov.querySelector("h2"), $coin=ov.querySelector(".mt-coin"), $body=ov.querySelector(".mt-body"), $foot=ov.querySelector(".mt-foot");
   let view="", onPick=null, onClose=null;
   const api={
-    get coins(){ return S.coins; }, get max(){ return S.max; }, N,
+    get coins(){ return S.coins; }, get max(){ return Math.max(S.max,(window.AY?Math.min(N,Math.max(1,Math.round(AY("acikSeviye",1)))):1)); }, N,
     add(n){ S.coins=Math.max(0,S.coins+Math.round(n)); save(); },
     stars(l){ return S.stars[l]||0; },
     done(level,stars){ S.stars[level]=Math.max(S.stars[level]||0,stars||1); if(level>=S.max&&level<N) S.max=level+1; save(); },
     lv(id){ return S.own[id]||0; }, has(id){ return (S.own[id]||0)>0; },
-    price(it){ return Math.round(it.fiyat*Math.pow(it.kat||1.7,S.own[it.id]||0)); },
+    price(it){ return Math.max(1,Math.round(it.fiyat*Math.pow(it.kat||1.7,S.own[it.id]||0)*(window.AY?AY("fiyatCarpani",1):1))); },
     buy(id){ const it=cfg.shop.find(x=>x.id===id); if(!it) return false; const l=S.own[id]||0, mx=it.max||1; if(l>=mx) return false; const p=api.price(it); if(S.coins<p) return false; S.coins-=p; S.own[id]=l+1; save(); if(api.onBuy) api.onBuy(id); return true; },
     isOpen(){ return !ov.classList.contains("mt-hide"); },
     close(){ if(!api.isOpen()) return; ov.classList.add("mt-hide"); view=""; const f=onClose; onClose=null; if(f) f(); },
@@ -174,7 +174,7 @@ window.createMeta=function(cfg){
         const h=document.createElement("div"); h.className="mt-grp"; h.textContent=(cfg.groupName?cfg.groupName(g):("Bölüm "+(g+1))); $body.appendChild(h);
         const grid=document.createElement("div"); grid.className="mt-grid"; $body.appendChild(grid);
         for(let i=g*per+1;i<=Math.min(N,(g+1)*per);i++){
-          const b=document.createElement("button"); b.className="mt-lv"; const open=i<=S.max, st=S.stars[i]||0;
+          const b=document.createElement("button"); b.className="mt-lv"; const open=i<=Math.max(S.max,(window.AY?Math.min(N,Math.max(1,Math.round(AY("acikSeviye",1)))):1)), st=S.stars[i]||0;
           if(!open) b.classList.add("mt-lock"); else if(st) b.classList.add("mt-ok"); if(i===cur) b.classList.add("mt-cur");
           b.innerHTML=(open?i:"🔒")+"<small>"+(st?"★".repeat(st):"")+"</small>";
           if(open) b.onclick=()=>{ const f=onPick; ov.classList.add("mt-hide"); view=""; onClose=null; if(f) f(i); };
@@ -236,11 +236,12 @@ function readMic(){
   const prom=pk-side;                 // dB cinsinden belirginlik
   // alçak frekans enerjisi (bağırma 100–900 Hz'te güçlüdür)
   let low=-1e9; for(let i=Math.floor(120/hz);i<lo;i++) low=Math.max(low,MIC.fbuf[i]);
-  const tonal = prom>22 && pk>-62 && pk>low-6;
-  MIC.whistle = tonal ? Math.min(1,(prom-22)/18+.35) : 0;
+  const ISL=window.AY?Math.max(10,Math.min(40,AY("islikEsik",22))):22;   // yönetici: ıslık eşiği (düşük = daha kolay)
+  const tonal = prom>ISL && pk>-62 && pk>low-6;
+  MIC.whistle = tonal ? Math.min(1,(prom-ISL)/18+.35) : 0;
   MIC.pitch = tonal ? Math.round(pi*hz) : 0;
 }
-const shoutThr=()=>Math.max(.03,MIC.noise*5)/sens;
+const shoutThr=()=>Math.max(.03,MIC.noise*5)/sens/(window.AY?Math.max(.3,Math.min(3,AY("sesHassasiyet",1))):1);   // yönetici: bağırma hassasiyeti
 const shoutLevel=()=>MIC.vol/shoutThr();           // 1 = eşik
 async function calibrate(){
   $("#calScr").classList.remove("hidden"); const t0=performance.now(); const vals=[];
@@ -329,7 +330,7 @@ function gameOver(){ if(mode==="over") return; running=false; mode="over"; const
   $("#overTitle").textContent="OF!"; $("#nextBtn").style.display="none";
   $("#overTxt").innerHTML=`Seviye ${LEVEL}: <b>${Math.floor(dist/40)}/${Math.round(targetD/40)} m</b><br>Teselli altını: <b>🪙 ${cons}</b> · Toplam 🪙 ${META.coins}<br><small>Mağazadan can, kalkan ve güç alabilirsin.</small>`; refreshMenu();
   setTimeout(()=>{ $("#overScr").classList.remove("hidden"); $("#hud").classList.add("hidden"); },500); }
-function levelWin(){ if(mode==="over") return; running=false; mode="over"; const stars=lostLives===0?3:lostLives<=2?2:1, bonus=15+LEVEL*2+(stars===3?10:0), gain=Math.round((gold+bonus)*BGc());
+function levelWin(){ if(mode==="over") return; running=false; mode="over"; const stars=lostLives===0?3:lostLives<=2?2:1, bonus=15+LEVEL*2+(stars===3?10:0), gain=Math.round((gold+bonus)*BGc()*(window.AY?Math.max(.1,AY("altinCarpani",1)):1));
   META.add(gain); META.done(LEVEL,stars); BGs(gain,LEVEL); selLevel=Math.min(META.N,LEVEL+1); SFX.coin(); setTimeout(()=>SFX.coin(),150); refreshMenu();
   $("#overTitle").textContent=LEVEL%10===0?"BOSS YENİLDİ!":"BİTİŞ!"; $("#nextBtn").style.display=LEVEL>=META.N?"none":"block";
   $("#overTxt").innerHTML="<span style='font-size:28px;letter-spacing:5px;color:#ffd23f'>"+"★".repeat(stars)+"☆".repeat(3-stars)+"</span><br>Seviye "+LEVEL+" · "+Math.round(targetD/40)+" m<br>Kazanılan: <b>🪙 "+gain+"</b> <small>(altın "+gold+" + bonus "+bonus+")</small><br>Toplam altının: 🪙 "+META.coins;
@@ -402,7 +403,7 @@ const META=createMeta({key:"haykir",levels:100,title:"SEVİYELER",group:10,group
    {id:"skin2",ad:"Mavi Fıstık",ac:"Fıstık maviye döner.",fiyat:60,max:1},
    {id:"skin3",ad:"Yeşil Fıstık",ac:"Fıstık yeşile döner.",fiyat:60,max:1}]});
 META.onBuy=()=>applyUpgrades();
-function applyUpgrades(){ maxLives=5+META.lv("heart"); jumpMul=1+.06*META.lv("jump"); fireRate=.22*(1-.1*META.lv("rate")); PICK=30+META.lv("magnet")*14;
+function applyUpgrades(){ maxLives=Math.max(1,Math.min(10,Math.round(window.AY?AY("canSayisi",5):5)))+META.lv("heart"); jumpMul=1+.06*META.lv("jump"); fireRate=.22*(1-.1*META.lv("rate")); PICK=30+META.lv("magnet")*14;
   bodyCol=META.has("skin2")?["#4aa8ff","#9fd0ff"]:META.has("skin3")?["#5ccf6a","#a8f0b0"]:["#ff9f1c","#ffbf5a"]; }
 
 /* ================== ÇİZİM ================== */
@@ -472,7 +473,7 @@ requestAnimationFrame(loop);
 <!-- TEST SÜRÜMÜ (2026-11-30): ayrı veritabanı (test/), gerçek veriye dokunmaz -->
 <div id="testBandi" style="position:fixed;left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482000;pointer-events:none;background:#f59e0b;color:#1a1200;font:800 10px/1 system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:999px;opacity:.92">TEST SÜRÜMÜ</div>
 <!-- Ortak bağlantı (Admin Paneli Adım 1): giriş ekranı, ortak hesap (Puan Tablosu/SAHA ile aynı), çevrim içi kaydı -->
-<script>window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
+<script>window.AY=function(k,d){try{var v=window.Baglanti&&Baglanti.ayar?Baglanti.ayar(k,d):d;if(typeof d==="number"){v=Number(v);return isFinite(v)?v:d}return v==null?d:v}catch(e){return d}};window.BGc=function(){try{return(window.Baglanti&&Baglanti.carpan)?Baglanti.carpan("puan"):1}catch(e){return 1}};window.BGs=function(m,s){try{if(window.Baglanti&&Baglanti.skorEkle)Baglanti.skorEkle(m,{seviye:s})}catch(e){}};</script>
 <script src="https://azataslan065-png.github.io/futbol-ligi/ortak/baglanti.js" charset="utf-8" data-uygulama="haykir" data-ad="HAYKIR!" data-logo="app-icon-192.png" data-renk="#ff7a1a" data-surum="2026-11-30-A" defer></script>
 </body>
 </html>
